@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تأكيد حذف المنتج</title>
+
+    <style>
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 70px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        h1 {
+            color: #dc2626;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .cancel-btn {
+            display: inline-block;
+            background: #64748b;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>تأكيد الحذف</h1>
+
+    <p>هل أنت متأكد أنك تريد حذف المنتج:</p>
+
+    <h3>{{ product.name }}</h3>
+
+    <p>لا يمكن التراجع عن هذا الإجراء.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit" class="delete-btn">
+            نعم، احذف المنتج
+        </button>
+
+        <a href="/" class="cancel-btn">إلغاء</a>
+    </form>
+
+</div>
+
+</body>
+</html>

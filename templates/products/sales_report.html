@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقارير المبيعات والأرباح</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px 15px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h2 {
+            color: #243447;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            text-align: center;
+        }
+
+        .card h3 {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .number {
+            font-size: 25px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .section {
+            background: white;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #e9ecef;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #0d6efd;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>تقرير المبيعات والأرباح</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>إجمالي المبيعات</h3>
+            <div class="number">
+                {{ total_sales|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>إجمالي الأرباح</h3>
+            <div class="number">
+                {{ total_profit|floatformat:2 }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>عدد عمليات البيع</h3>
+            <div class="number">
+                {{ sales_count }}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="section">
+        <h3>أكثر المنتجات مبيعًا</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>المنتج</th>
+                    <th>الكمية المباعة</th>
+                    <th>إجمالي المبيعات</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in best_sellers %}
+                    <tr>
+                        <td>{{ product.product__name }}</td>
+                        <td>{{ product.total_quantity }}</td>
+                        <td>{{ product.total_revenue|floatformat:2 }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3" class="empty">
+                            لا توجد مبيعات حتى الآن.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="/" class="back">العودة إلى لوحة التحكم</a>
+
+</div>
+
+</body>
+</html>

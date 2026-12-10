@@ -1,0 +1,312 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المخزون</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #243447;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .number {
+            color: #0d6efd;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        button, .btn {
+            display: inline-block;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            margin: 3px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #0d6efd;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-success {
+            background: #198754;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #e9ecef;
+        }
+
+        .low {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .available {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 7px 4px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>لوحة تحكم المخزون</h1>
+
+    <div class="cards">
+
+        <div class="card stat-card">
+            <h3>إجمالي المنتجات</h3>
+            <div class="number">{{ total_products }}</div>
+        </div>
+
+        <div class="card stat-card">
+            <h3>إجمالي الأقسام</h3>
+            <div class="number">{{ total_categories }}</div>
+        </div>
+
+        <div class="card stat-card">
+            <h3>إجمالي الكميات</h3>
+            <div class="number">{{ total_quantity }}</div>
+        </div>
+
+        <div class="card stat-card">
+            <h3>منتجات منخفضة المخزون</h3>
+            <div class="number">{{ low_stock }}</div>
+        </div>
+
+    </div>
+
+    <div class="card search-box">
+        <form method="GET" action="/">
+            <input
+                type="text"
+                name="search"
+                id="search-input"
+                placeholder="ابحث باسم المنتج أو كود المنتج..."
+                value="{{ search_query }}"
+                autocomplete="off"
+            >
+
+            <button type="submit" class="btn-primary">
+                بحث
+            </button>
+        </form>
+
+        <div id="suggestions"></div>
+    </div>
+
+    <div class="card">
+
+        <h2>أحدث المنتجات</h2>
+
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>اسم المنتج</th>
+                        <th>القسم</th>
+                        <th>الكود</th>
+                        <th>الكمية</th>
+                        <th>سعر الشراء</th>
+                        <th>سعر البيع</th>
+                        <th>حالة المخزون</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category|default:"بدون قسم" }}</td>
+                        <td>{{ product.sku }}</td>
+                        <td>{{ product.quantity }}</td>
+                        <td>{{ product.purchase_price }}</td>
+                        <td>{{ product.selling_price }}</td>
+
+                        <td>
+                            {% if product.is_low_stock %}
+                                <span class="low">مخزون منخفض</span>
+                            {% else %}
+                                <span class="available">متوفر</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'edit_product' product.id %}"
+                               class="btn btn-primary">تعديل</a>
+
+                            <a href="{% url 'delete_product' product.id %}"
+                               class="btn btn-danger">حذف</a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">لا توجد منتجات حاليًا.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <br>
+
+        <a href="{% url 'all_products' %}" class="btn btn-primary">
+            عرض كل المنتجات
+        </a>
+
+        <a href="{% url 'add_product' %}" class="btn btn-success">
+            إضافة منتج جديد
+        </a>
+
+        <a href="{% url 'stock_movement' %}" class="btn btn-success">
+            حركة المخزون
+        </a>
+
+        <a href="{% url 'create_sale' %}" class="btn btn-success">
+            تسجيل بيع
+        </a>
+
+        <a href="{% url 'sales_report' %}" class="btn btn-primary">
+            تقارير المبيعات
+        </a>
+
+        <a href="{% url 'export_products_excel' %}" class="btn btn-success">
+            تصدير Excel
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+const searchInput = document.getElementById('search-input');
+const suggestions = document.getElementById('suggestions');
+
+searchInput.addEventListener('input', function () {
+    const query = this.value.trim();
+
+    if (query.length < 2) {
+        suggestions.innerHTML = '';
+        return;
+    }
+
+    fetch(`/search-suggestions/?q=${encodeURIComponent(query)}`)
+        .then(response => response.json())
+        .then(data => {
+            suggestions.innerHTML = '';
+
+            data.results.forEach(product => {
+                const item = document.createElement('div');
+
+                item.textContent = `${product.name} - ${product.sku}`;
+                item.style.padding = '10px';
+                item.style.background = '#fff';
+                item.style.borderBottom = '1px solid #ddd';
+                item.style.cursor = 'pointer';
+
+                item.addEventListener('click', function () {
+                    searchInput.value = product.name;
+                    suggestions.innerHTML = '';
+                    searchInput.form.submit();
+                });
+
+                suggestions.appendChild(item);
+            });
+        });
+});
+</script>
+
+</body>
+</html>
